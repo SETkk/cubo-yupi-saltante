@@ -1,2 +1,3 @@
 # cubo-saltante-gratis
-free bootleg gd and other games.(made with claude or sum)
+Esto fue hecho con ia porque me dijeron que no se podia hacer un juego en html
+👀👀😎
