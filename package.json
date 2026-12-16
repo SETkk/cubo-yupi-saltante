@@ -1,0 +1,9 @@
+{
+  "name": "cubo-yupi-servidor-p2p",
+  "version": "1.0.0",
+  "description": "Servidor de señalización (PeerJS) para las salas online de Cubo Saltante Yupi e Infierno 3D",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "dependencies": { "peer": "^1.0.2" },
+  "license": "MIT"
+}
