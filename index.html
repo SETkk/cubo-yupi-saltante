@@ -797,7 +797,7 @@ function mpCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c;do{c='';for(l
 let P2={host:0,state:{},conns:[],hc:null,pr:null,id:null};
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]};
 // Pon aquí el dominio de tu servidor en Render (ej: 'mi-servidor.onrender.com'), o configúralo desde el juego.
-const PEER_DEFAULT_HOST='';
+const PEER_DEFAULT_HOST='cubo-yupi-saltante-server.onrender.com';
 const PEER_KEY='peerjs';
 const getPeerHost=()=>{try{return (localStorage.getItem('yupi-peer-host')||PEER_DEFAULT_HOST).replace(/^https?:\/\//,'').replace(/\/+$/,'').trim()}catch(e){return PEER_DEFAULT_HOST}};
 const setPeerHost=h=>{h=String(h||'').replace(/^https?:\/\//,'').replace(/\/+$/,'').trim();try{localStorage.setItem('yupi-peer-host',h)}catch(e){}wakePeerServer();return h};
