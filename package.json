@@ -1,7 +1,7 @@
 {
   "name": "cubo-yupi-servidor-p2p",
-  "version": "1.0.1",
-  "description": "Servidor de señalización (PeerJS) con descubrimiento de salas activas para Cubo Saltante Yupi e Infierno 3D",
+  "version": "1.0.2",
+  "description": "Servidor de señalización (PeerJS) optimizado para Render Free con descubrimiento de salas activas",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"

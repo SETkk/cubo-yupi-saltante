@@ -1,23 +1,38 @@
-// Servidor de señalización (PeerJS) para las salas online de Cubo Saltante Yupi e Infierno 3D.
-// Solo pone en contacto a los jugadores; la partida viaja directamente entre ellos (WebRTC).
+// Servidor de señalización (PeerJS) optimizado para Render Free.
+// Solo pone en contacto a los jugadores; la partida viaja directo P2P (WebRTC).
 const { PeerServer } = require('peer');
 
 const port = Number(process.env.PORT) || 9000;
 const key = process.env.PEER_KEY || 'peerjs';
+const logConn = process.env.LOG_CONN === '1';
 
 const server = PeerServer({
   port,
   path: '/',
   key,
-  allow_discovery: true, // Habilitado para que "Ver salas activas" funcione (GET /:key/peers)
+  allow_discovery: true, // Necesario para "Ver salas activas" (GET /:key/peers)
   proxied: true,
-  concurrent_limit: 500,
-  alive_timeout: 60000,
-  expire_timeout: 5000
+  concurrent_limit: 200,
+  alive_timeout: 45000,   // Limpia sockets muertos más rápido para ahorrar RAM
+  expire_timeout: 5000,
+  cleanup_out_msgs: 1000
 });
 
-server.on('connection', client => console.log('conectado:', client.getId()));
-server.on('disconnect', client => console.log('desconectado:', client.getId()));
+if (logConn) {
+  server.on('connection', client => console.log('conectado:', client.getId()));
+  server.on('disconnect', client => console.log('desconectado:', client.getId()));
+}
 server.on('error', err => console.error('error del servidor:', err && err.message));
 
-console.log(`Servidor de salas listo en el puerto ${port} (clave: ${key}, discovery: ON)`);
+const shutdown = () => {
+  try {
+    if (server._server && server._server.close) server._server.close(() => process.exit(0));
+    else process.exit(0);
+  } catch (e) {
+    process.exit(0);
+  }
+};
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
+
+console.log(`Servidor P2P optimizado listo en puerto ${port} (clave: ${key}, discovery: ON, max: 200)`);
