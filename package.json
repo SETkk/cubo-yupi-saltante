@@ -1,10 +1,10 @@
 {
   "name": "cubo-yupi-servidor-p2p",
-  "version": "1.0.3",
-  "description": "Servidor de señalización (PeerJS) optimizado para Render Free con bajo consumo de RAM",
+  "version": "1.0.4",
+  "description": "Servidor de señalización (PeerJS) optimizado para Render Free (ultra-bajo RAM y CPU)",
   "main": "index.js",
   "scripts": {
-    "start": "node --max-old-space-size=192 index.js"
+    "start": "node --max-old-space-size=160 --optimize-for-size index.js"
   },
   "engines": {
     "node": ">=18.0.0"
