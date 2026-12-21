@@ -1,5 +1,32 @@
 // Servidor de señalización (PeerJS) ultra-ligero para Render Free (bajo RAM / CPU).
 // Solo conecta jugadores entre sí; las partidas viajan directo P2P (WebRTC).
+const http = require('http');
+
+// Intercepta /health antes de PeerJS para responder 200 ok al instante en cualquier versión de peer.
+let httpServer = null;
+const _createServer = http.createServer;
+http.createServer = function (...args) {
+  const srv = _createServer.apply(this, args);
+  httpServer = srv;
+  const origEmit = srv.emit;
+  srv.emit = function (event, req, res) {
+    if (event === 'request' && req && req.url) {
+      const pathOnly = req.url.split('?')[0];
+      if (pathOnly === '/health') {
+        res.writeHead(200, {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store'
+        });
+        if (req.method === 'HEAD') res.end();
+        else res.end('ok');
+        return true;
+      }
+    }
+    return origEmit.apply(this, arguments);
+  };
+  return srv;
+};
+
 const { PeerServer } = require('peer');
 
 const port = Number(process.env.PORT) || 9000;
@@ -19,13 +46,8 @@ const server = PeerServer({
   cleanup_out_msgs: 250   // Cola de salida pequeña para evitar picos de memoria
 });
 
-// Endpoint ultra-liviano para health checks / pings de Render
-if (server._app && server._app.get) {
-  server._app.get('/health', (_req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    res.status(200).send('ok');
-  });
-}
+// Restaura http.createServer para no afectar nada más
+http.createServer = _createServer;
 
 if (logConn) {
   server.on('connection', client => console.log('+', client.getId()));
@@ -41,7 +63,8 @@ server.on('error', err => console.error('err:', err && err.message));
 // Cierre limpio cuando Render reinicia o duerme el contenedor
 const shutdown = () => {
   try {
-    if (server._server && server._server.close) server._server.close(() => process.exit(0));
+    const target = httpServer || server._server;
+    if (target && target.close) target.close(() => process.exit(0));
     else process.exit(0);
   } catch (_e) {
     process.exit(0);
